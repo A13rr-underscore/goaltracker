@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "883297360312",
+    "firebase_url": "https://goalify-4f44b-default-rtdb.firebaseio.com",
+    "project_id": "goalify-4f44b",
+    "storage_bucket": "goalify-4f44b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:883297360312:android:fce2d66cfaa94a34ed174d",
+        "android_client_info": {
+          "package_name": "com.example.goaltracker"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBM93lvgErEqYaypnohkyFgrefFf4i9fOo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

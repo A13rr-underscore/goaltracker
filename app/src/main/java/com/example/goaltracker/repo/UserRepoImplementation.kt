@@ -5,7 +5,7 @@ import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
-
+import com.google.firebase.auth.EmailAuthProvider
 class UserRepoImplementation : UserRepo {
     val auth = FirebaseAuth.getInstance()
 
@@ -34,36 +34,36 @@ class UserRepoImplementation : UserRepo {
     ) {
         auth.sendPasswordResetEmail(email)
             .addOnCompleteListener {
-                if(it.isSuccessful){
-                    callback(true, "Reset link sent to $email")
-                }else{
-                    callback(false,"${it.exception?.message}")
+
+                if (it.isSuccessful) {
+                    callback(true, "Password reset email sent.")
+                } else {
+                    callback(false, it.exception?.message ?: "Error")
                 }
+
             }
     }
-
     override fun getUserById(
         id: String,
         callback: (Boolean, String, UserModel?) -> Unit
     ) {
-        ref.child(id).addValueEventListener(object : ValueEventListener{
+        ref.child(id).addListenerForSingleValueEvent(object : ValueEventListener {
+
             override fun onDataChange(snapshot: DataSnapshot) {
-                if(snapshot.exists()){
+                if (snapshot.exists()) {
                     val user = snapshot.getValue(UserModel::class.java)
-                    if(user != null){
-                        callback(true, "user fetched", user)
-                    }
-                    user.let{
-                        callback(true, "user fetched", it)
-                    }
+                    callback(true, "User fetched", user)
+                } else {
+                    callback(false, "User not found", null)
                 }
             }
 
             override fun onCancelled(error: DatabaseError) {
-                callback(false, "${error.message}", null)
+                callback(false, error.message, null)
             }
         })
     }
+
 
     override fun getAllUser(callback: (Boolean, String, List<UserModel?>) -> Unit) {
         ref.addValueEventListener(object  : ValueEventListener{
@@ -150,5 +150,62 @@ class UserRepoImplementation : UserRepo {
         }catch (e: Exception){
             callback(false, e.toString())
         }
+    }
+    override fun changePassword(
+        currentPassword: String,
+        newPassword: String,
+        callback: (Boolean, String) -> Unit
+    ) {
+
+        val user = auth.currentUser
+
+        if (user == null) {
+            callback(false, "User is not logged in")
+            return
+        }
+
+        val email = user.email
+
+        if (email == null) {
+            callback(false, "Email not found")
+            return
+        }
+
+        val credential = EmailAuthProvider.getCredential(
+            email,
+            currentPassword
+        )
+
+        user.reauthenticate(credential)
+            .addOnCompleteListener { authTask ->
+
+                if (authTask.isSuccessful) {
+
+                    user.updatePassword(newPassword)
+                        .addOnCompleteListener { updateTask ->
+
+                            if (updateTask.isSuccessful) {
+                                callback(true, "Password updated successfully")
+                            } else {
+                                callback(
+                                    false,
+                                    updateTask.exception?.message
+                                        ?: "Failed to update password"
+                                )
+                            }
+
+                        }
+
+                } else {
+
+                    callback(
+                        false,
+                        authTask.exception?.message
+                            ?: "Current password is incorrect"
+                    )
+
+                }
+
+            }
     }
 }

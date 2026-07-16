@@ -1,4 +1,4 @@
-package com.example.goaltracker
+package com.example.goaltracker.view
 
 import android.app.Activity
 import android.content.Context
@@ -47,8 +47,12 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.goaltracker.R
+import com.example.goaltracker.repo.UserRepoImplementation
 import com.example.goaltracker.ui.theme.bg
 import com.example.goaltracker.ui.theme.signin
+import com.example.goaltracker.viewModel.UserViewModel
+import kotlin.jvm.java
 
 class Login : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -62,7 +66,7 @@ class Login : ComponentActivity() {
 
 @Composable
 fun LoginBody(){
-
+    val userViewModel = remember { UserViewModel(UserRepoImplementation()) }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var visibility by remember { mutableStateOf(false) }
@@ -160,41 +164,47 @@ fun LoginBody(){
         )
         Row(modifier = Modifier.padding(10.dp)) {
             Text(
-                "Forget Password",
+                "Forgot Password",
                 modifier = Modifier.clickable {
-                    val intent = Intent(context,
-                        ForgotPassword::class.java)
+
+                    val intent = Intent(
+                        context,
+                        ForgotPassword::class.java
+                    )
+
                     context.startActivity(intent)
-                    activity.finish()},
-                style = TextStyle(
-                    textDecoration = TextDecoration.Underline,
-                    color = signin)
+                    activity.finish()
+                }
             )
         }
 
         ElevatedButton(modifier = Modifier.padding(10.dp).fillMaxWidth(),
             onClick = {
-                val sharedPreferences = context.getSharedPreferences("User", Context.MODE_PRIVATE)
 
-                val emailStorage : String?= sharedPreferences.getString("email","")
-                val passwordStorage : String?= sharedPreferences.getString("password","")
+                userViewModel.login(email, password) { success, msg ->
 
-                if(email == emailStorage && password == passwordStorage){
-                    Toast.makeText(context,
-                        "Login success",
-                        Toast.LENGTH_LONG).show()
-//                    val editor = sharedPreferences.edit()
-//                    editor.putBoolean("isLoggedIn", true)
-                    val intent = Intent(context,
-                        Dashboard::class.java)
-                    context.startActivity(intent)
-                    activity.finish()
-                }else{
-                    Toast.makeText(context,
-                        "Login failed",
-                        Toast.LENGTH_LONG).show()
+                    if (success) {
+
+                        Toast.makeText(
+                            context,
+                            msg,
+                            Toast.LENGTH_LONG
+                        ).show()
+
+                        val intent = Intent(context, Navigation::class.java)
+                        context.startActivity(intent)
+                        activity.finish()
+
+                    } else {
+
+                        Toast.makeText(
+                            context,
+                            msg,
+                            Toast.LENGTH_LONG
+                        ).show()
+
+                    }
                 }
-
             },
             colors = ButtonDefaults.elevatedButtonColors(
                 containerColor = Color(0, 144, 255),

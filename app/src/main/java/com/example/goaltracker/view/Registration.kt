@@ -1,9 +1,9 @@
-package com.example.goaltracker
+package com.example.goaltracker.view
 
 import android.app.Activity
-import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -46,8 +46,12 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.goaltracker.R
+import com.example.goaltracker.model.UserModel
+import com.example.goaltracker.repo.UserRepoImplementation
 import com.example.goaltracker.ui.theme.bg
 import com.example.goaltracker.ui.theme.signin
+import com.example.goaltracker.viewModel.UserViewModel
 
 class Registration : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,8 +65,9 @@ class Registration : ComponentActivity() {
 
 @Composable
 fun RegistrationBody() {
+    val userViewModel = remember { UserViewModel(UserRepoImplementation()) }
     var email by remember { mutableStateOf("") }
-    var name by remember { mutableStateOf("") }
+    var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var visibility by remember { mutableStateOf(false) }
 
@@ -123,14 +128,14 @@ fun RegistrationBody() {
         )
 
         OutlinedTextField(
-            value = name,
+            value = username,
             onValueChange = {
-                name = it
+                username = it
             },
             shape = RoundedCornerShape(12.dp),
             modifier = Modifier.fillMaxWidth().padding(10.dp),
             placeholder = {
-                Text("Full name")
+                Text("Username")
             },
             colors = TextFieldDefaults.colors(
                 unfocusedIndicatorColor = Color.Transparent,
@@ -194,14 +199,33 @@ fun RegistrationBody() {
         }
             ElevatedButton(modifier = Modifier.padding(10.dp).fillMaxWidth(),
                 onClick = {
-                    val sharedPreferences =
-                        context.getSharedPreferences("User", Context.MODE_PRIVATE)
-                    val editor = sharedPreferences.edit()
-                    editor.putString("email", email)
-                    editor.putString("name", name)
-                    editor.putString("password", password)
-
-                    editor.apply()
+                    userViewModel.register(email, password) { success, msg, userId ->
+                        if (success) {
+                            var model = UserModel(
+                                id = userId,
+                                username = username,
+                                email = email
+                            )
+                            userViewModel.addUser(userId, model) { success, msg ->
+                                if (success) {
+                                    Toast.makeText(
+                                        context, msg,
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                } else {
+                                    Toast.makeText(
+                                        context, msg,
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
+                            }
+                        } else {
+                            Toast.makeText(
+                                context, msg,
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
                 },
                 colors = ButtonDefaults.elevatedButtonColors(
                     containerColor = Color(0, 144, 255),

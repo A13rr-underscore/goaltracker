@@ -4,15 +4,18 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.example.goaltracker.model.UserModel
 import com.example.goaltracker.repo.UserRepo
+import com.google.firebase.auth.EmailAuthProvider
+import com.google.firebase.auth.FirebaseAuth
 
 class UserViewModel(val repo : UserRepo) : ViewModel() {
-    fun login(email: String, password: String, callback: (Boolean, String) -> Unit)
-    {
+    fun login(
+        email: String, password: String, callback: (Boolean, String) -> Unit
+    ) {
         repo.login(email, password, callback)
     }
 
-    fun forgetPassword(email: String, callback: (Boolean, String) -> Unit)
-    {
+    fun forgetPassword(email: String, callback: (Boolean, String) -> Unit
+    ) {
         repo.forgetPassword(email, callback)
     }
 
@@ -23,19 +26,10 @@ class UserViewModel(val repo : UserRepo) : ViewModel() {
     private val _users = MutableLiveData<UserModel?>()
     val users: MutableLiveData<UserModel?> get() = _users
     fun getUserById(
-        id: String
-    ){
-        _loading.value = true
-        repo.getUserById(id){
-            success, msg, data->
-            if(success == true){
-                _users.value = data
-                _loading.value = false
-            }else{
-                _users.value = null
-                _loading.value = false
-            }
-        }
+        id: String,
+        callback: (Boolean, String, UserModel?) -> Unit
+    ) {
+        repo.getUserById(id, callback)
     }
 
     private val _allUsers = MutableLiveData<List<UserModel?>>()
@@ -53,6 +47,14 @@ class UserViewModel(val repo : UserRepo) : ViewModel() {
                 _allUsers.value = emptyList()
             }
         }
+    }
+    fun changePassword(currentPassword:String, newPassword:String, callback:(Boolean,String)->Unit
+    ){
+        repo.changePassword(
+            currentPassword,
+            newPassword,
+            callback
+        )
     }
 
     //authentication function
@@ -72,7 +74,7 @@ class UserViewModel(val repo : UserRepo) : ViewModel() {
         repo.editProfile(id, userModel, callback)
     }
 
-    fun delteUser(id: String, callback: (Boolean, String) -> Unit)
+    fun deleteUser(id: String, callback: (Boolean, String) -> Unit)
     {
         repo.delteUser(id, callback)
     }

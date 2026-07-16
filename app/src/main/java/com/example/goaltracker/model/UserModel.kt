@@ -1,20 +1,15 @@
 package com.example.goaltracker.model
 
-data class UserModel (
-    val id : String = "",
-    val name: String = "",
-    val lastname: String="",
-    val email: String = "",
-    val password: String = "",
-)
-{
-    fun toMap() : Map<String, Any?>{
+data class UserModel(
+    val id: String = "",
+    val username: String = "",
+    val email: String = ""
+) {
+    fun toMap(): Map<String, Any?> {
         return mapOf(
             "id" to id,
-            "name" to name,
-            "lastname" to lastname,
-            "email" to email,
-            "password" to password,
+            "username" to username,
+            "email" to email
         )
     }
 }

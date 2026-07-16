@@ -1,4 +1,4 @@
-package com.example.goaltracker
+package com.example.goaltracker.view
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.goaltracker.R
 import com.example.goaltracker.ui.theme.bg
 import kotlinx.coroutines.delay
 

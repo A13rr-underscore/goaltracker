@@ -5,4 +5,9 @@
     <string name="title_activity_splash">Splash</string>
     <string name="title_activity_forgot_password">ForgotPassword</string>
     <string name="title_activity_dashboard">Dashboard</string>
+    <string name="title_activity_product">ProductActivity</string>
+    <string name="title_activity_homescreen">Homescreen</string>
+    <string name="title_activity_navigation">NavigationActivity</string>
+    <string name="title_activity_home_screen">HomeScreen</string>
+    <string name="title_activity_goal_add">GoalAdd</string>
 </resources>
